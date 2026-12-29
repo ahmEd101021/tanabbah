@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: node test.mjs
-      - run: LOG=1 OUT=public/official.json node update.mjs
+      - run: LOG=1 OUT=public/app/official.json node update.mjs
       - uses: actions/upload-pages-artifact@v3
         with: {path: public}
   deploy:

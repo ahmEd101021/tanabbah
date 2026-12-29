@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import{run,topic,cap}from './update.mjs';
+const iso=h=>new Date(Date.now()+h*36e5).toISOString().replace(/\.\d+Z/,'+00:00');
+const C=(ev,sev,areas,a=1,b=6,x='Alert')=>`<?xml version="1.0"?><cap:alert xmlns:cap="urn"><cap:identifier>${ev}</cap:identifier><cap:status>Actual</cap:status><cap:msgType>${x}</cap:msgType><cap:info><cap:language>ar-SA</cap:language><cap:event>${ev}</cap:event><cap:severity>${sev}</cap:severity><cap:onset>${iso(a)}</cap:onset><cap:expires>${iso(b)}</cap:expires><cap:description>وصف &amp; ${ev}</cap:description>${areas.map(t=>`<cap:area><cap:areaDesc>${t}</cap:areaDesc></cap:area>`).join('')}</cap:info></cap:alert>`;
+const F={a:C('ضباب خفيف','Moderate',['الرس (كامل المحافظة)','بريده','رياض الخبراء']),b:C('غبار مثار','Severe',['عنيزة، المذنب']),c:C('أمطار خفيفة','Minor',['الرستاق','الرياض','الدرعية']),d:C('صقيع','Moderate',['منطقة القصيم']),e:C('رياح نشطة','Moderate',['الرس'],1,6,'Cancel'),f:C('رياح نشطة','Moderate',['الرس'],-9,-2)};
+const rss=ks=>`<rss><channel>${ks.map(k=>`<item><link>http://x/${k}.xml</link></item>`).join('')}<item><link>http://x/alerts/.xml</link></item></channel></rss>`;
+const f=ks=>async u=>u.endsWith('cap-alerts')?rss(ks):F[u.match(/(\w)\.xml/)[1]]||Promise.reject();
+const d=await run(f(['a','b','c','d','e','f'])),by=e=>d.alerts.find(a=>a.event===e);
+assert.deepEqual(by('ضباب خفيف').cities,['rass','buraydah','riyadh-khabra']);assert.deepEqual(by('غبار مثار').cities,['unaizah','mithnab']);assert.equal(by('غبار مثار').lv,2);
+assert.equal(by('أمطار خفيفة'),undefined);assert.equal(by('صقيع').cities.length,14);assert.equal(d.alerts.length,3);
+assert.deepEqual(['زخات البرد','انخفاض درجات الحرارة','موجة حارة','عاصفة ترابية','أتربة مثارة','ضباب'].map(topic),['rain','cold','heat','dust','dust','fog']);
+await assert.rejects(run(f(['a','z'])));await assert.rejects(run(async()=>'<html>'));console.log('كل اختبارات القارئ ناجحة');

@@ -1,6 +1,6 @@
 name: تحديث الإنذارات الرسمية
 on:
-  schedule: [{cron: '7,37 * * * *'}]
+  schedule: [{cron: '3,13,23,33,43,53 * * * *'}]
   workflow_dispatch:
   push: {branches: [main]}
 permissions: {contents: read, pages: write, id-token: write}

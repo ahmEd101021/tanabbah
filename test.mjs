@@ -8,4 +8,6 @@ const d=await run(f(['a','b','c','d','e','f'])),by=e=>d.alerts.find(a=>a.event==
 assert.deepEqual(by('ضباب خفيف').cities,['rass','buraydah','riyadh-khabra']);assert.deepEqual(by('غبار مثار').cities,['unaizah','mithnab']);assert.equal(by('غبار مثار').lv,2);
 assert.equal(by('أمطار خفيفة'),undefined);assert.equal(by('صقيع').cities.length,14);assert.equal(d.alerts.length,3);
 assert.deepEqual(['زخات البرد','انخفاض درجات الحرارة','موجة حارة','عاصفة ترابية','أتربة مثارة','ضباب'].map(topic),['rain','cold','heat','dust','dust','fog']);
-await assert.rejects(run(f(['a','z'])));await assert.rejects(run(async()=>'<html>'));console.log('كل اختبارات القارئ ناجحة');
+await assert.rejects(run(f(['a','z'])));await assert.rejects(run(async()=>'<html>'));const real=cap('<alert><identifier>x</identifier><status>Actual</status><msgType>Alert</msgType><info><language>ar-SA</language><event>أتربة مثارة</event><severity>Moderate</severity><onset>2026-12-30T11:00:00+03:00</onset><expires>2026-12-30T20:00:00+03:00</expires><headline>الإنذار برتقالي, أتربة مثارة</headline><area><areaDesc>منطقة منطقة القصيم - الرس</areaDesc></area><area><areaDesc>منطقة منطقة القصيم - الخبراء</areaDesc></area></info></alert>','x');
+assert.equal(real.lv,2);assert.deepEqual(real.cities,['rass']);assert.equal(real.to-real.from,9*3600);
+console.log('كل اختبارات القارئ ناجحة');

@@ -12,7 +12,7 @@ export const cap=(xml,url)=>{const type=all(xml,'msgType')[0],status=all(xml,'st
  const g=t=>all(i,t)[0]||'',from=Date.parse(g('onset')||g('effective'))/1000,to=Date.parse(g('expires'))/1000,event=g('event');if(!event||!from||!to)return null;
  const areas=all(i,'areaDesc').map(norm),hit=Object.entries(CITY).filter(([,n])=>areas.some(a=>a.includes(norm(n)))).map(([k])=>k);
  const whole=!hit.length&&areas.some(a=>/^ (منطقه )?قصيم( كامل[\u0621-\u064A ]*)? ?$/.test(a));
- return{id:all(xml,'identifier')[0]||url,event,topic:topic(event),lv:/^(Severe|Extreme)$/.test(g('severity'))?2:1,from,to,text:g('description').replace(/\s+/g,' ').slice(0,400),cities:whole?Object.keys(CITY):hit}};
+ return{id:all(xml,'identifier')[0]||url,event,topic:topic(event),lv:/برتقالي|أحمر/.test(g('headline'))||(!/أصفر/.test(g('headline'))&&/^(Severe|Extreme)$/.test(g('severity')))?2:1,from,to,text:g('description').replace(/\s+/g,' ').slice(0,400),cities:whole?Object.keys(CITY):hit}};
 const get=async u=>{for(let n=0;;n++)try{const r=await fetch(u,{headers:{'user-agent':'alert-reader/1.0'},signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(r.status+' '+u);return await r.text()}catch(e){if(n>1)throw e;await new Promise(r=>setTimeout(r,2000*(n+1)))}};
 export const run=async(fetcher=get)=>{const rss=await fetcher(FEED);if(!/<rss|<feed/i.test(rss))throw Error('الرد ليس بثًا');
  const items=[...raw(rss,'item'),...raw(rss,'entry')],links=[...new Set(items.map(x=>all(x,'link')[0]||(x.match(/href="([^"]+\.xml)"/)||[])[1]).filter(u=>u&&/\/[^/.]+\.xml$/.test(u)))];

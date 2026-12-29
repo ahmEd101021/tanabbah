@@ -16,8 +16,11 @@ export const cap=(xml,url)=>{const type=all(xml,'msgType')[0],status=all(xml,'st
 const get=async u=>{for(let n=0;;n++)try{const r=await fetch(u,{headers:{'user-agent':'alert-reader/1.0'},signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(r.status+' '+u);return await r.text()}catch(e){if(n>1)throw e;await new Promise(r=>setTimeout(r,2000*(n+1)))}};
 export const run=async(fetcher=get)=>{const rss=await fetcher(FEED);if(!/<rss|<feed/i.test(rss))throw Error('الرد ليس بثًا');
  const items=[...raw(rss,'item'),...raw(rss,'entry')],links=[...new Set(items.map(x=>all(x,'link')[0]||(x.match(/href="([^"]+\.xml)"/)||[])[1]).filter(u=>u&&/\/[^/.]+\.xml$/.test(u)))];
- let failed=0;const got=await Promise.all(links.map(u=>fetcher(u).then(x=>cap(x,u)).catch(()=>{failed++;return null})));
+ let failed=0,bad=0;const log=[];const got=await Promise.all(links.map(u=>fetcher(u).then(x=>{const a=cap(x,u);if(a){log.push(a);return a}
+  // إنذار غير مفهوم يذكر القصيم أو إحدى مدنها لا نتجاهله
+  const t=all(x,'msgType')[0],n=norm(x);if(t!=='Cancel'&&t!=='Error'&&all(x,'status')[0]!=='Test'&&[...Object.values(CITY),'القصيم'].some(c=>n.includes(norm(c))))throw 0;bad++;return null}).catch(()=>{failed++;return null})));
  // إن تعذّر جزء من الإنذارات لا نكتب ملفًا ناقصًا، حتى لا يظهر للناس أنه لا إنذار
  if(failed)throw Error(`تعذّر ${failed} من ${links.length}`);
- const now=Date.now()/1000;return{at:Math.floor(now),total:links.length,alerts:got.filter(a=>a&&a.cities.length&&a.to>now)}};
+ const now=Date.now()/1000;if(links.length&&!log.length)throw Error('لم أفهم أي إنذار');if(process.env.LOG)log.forEach(a=>console.log([a.event,a.topic,a.lv,new Date(a.from*1e3).toISOString(),a.cities.join('+')].join(' | ')));
+ return{at:Math.floor(now),total:links.length,alerts:got.filter(a=>a&&a.cities.length&&a.to>now)}};
 if(process.argv[1]?.endsWith('update.mjs')){const d=await run();await writeFile(OUT,JSON.stringify(d));console.log(`إنذارات المملكة ${d.total}، ويخص القصيم ${d.alerts.length}`)}

@@ -14,7 +14,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: node test.mjs
-      - run: OUT=public/official.json node update.mjs
+      - run: LOG=1 OUT=public/official.json node update.mjs
+      - run: |
+          node -e "import('./update.mjs').then(async m=>{const u='https://www.ncm.gov.sa/cap/ar/alerts/';const x=await(await fetch('https://www.ncm.gov.sa/ar/cap-alerts')).text();const l=x.match(/https[^<\"]+\.xml/g).filter(y=>!y.endsWith('/.xml'));const c=await(await fetch(l[0])).text();console.log(c.replace(/<cap:polygon>[^<]*|<polygon>[^<]*/g,'').slice(0,3500));for(const v of ['ar','en']){const r=await fetch('https://www.ncm.gov.sa/cap/'+v+'/alerts/7b5d5be8-145c-405f-916a-32af0f850bff.xml');const q=await r.text();console.log(v,r.status,(q.match(/areaDesc>[^<]+/g)||[]).join(' ; ').slice(0,1500));console.log(JSON.stringify(m.cap(q,'u')))}})"
       - uses: actions/upload-pages-artifact@v3
         with: {path: public}
   deploy:
